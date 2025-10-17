@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}We Deliver Clark Summit - Cart{% endblock %}
+{% block content %}
+<main class="main-content">
+    <div class="container">
+        <h1 class="page-title">Your Cart</h1>
+        <p class="page-subtitle">Review your selected items before checkout.</p>
+        <section class="cart-section">
+            <h2 class="section-title">Cart Items</h2>
+            <div class="cart-items">
+                <p>No items in your cart yet. Start shopping to add items!</p>
+                <!-- Future: Add dynamic cart items here -->
+            </div>
+            <div class="cart-actions">
+                <a href="{{ url_for('index') }}" class="cta-button">Continue Shopping</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<style>
+    .main-content {
+        padding: 32px 0;
+    }
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 8px;
+    }
+    .page-subtitle {
+        font-size: 18px;
+        color: var(--gray-600);
+        margin-bottom: 32px;
+    }
+    .cart-section {
+        margin-top: 48px;
+    }
+    .section-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 24px;
+    }
+    .cart-items {
+        background: var(--gray-100);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-200);
+    }
+    .cart-actions {
+        margin-top: 24px;
+        text-align: center;
+    }
+    .cta-button {
+        background: var(--primary-blue);
+        color: white;
+        padding: 16px 32px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+    .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}We Deliver Clark Summit - Local Food & Grocery Delivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                    url('https://images.unsplash.com/photo-1504674900247-087703934569?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    
+    .merchant-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .merchant-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .category-btn.active {
+        background-color: #4f46e5;
+        color: white;
+    }
+    
+    .menu-item {
+        transition: all 0.2s ease;
+    }
+    
+    .menu-item:hover {
+        transform: translateX(5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero text-white py-20 md:py-32 px-4">
+    <div class="container mx-auto text-center">
+        <h1 class="text-4xl md:text-6xl font-bold mb-6">Delicious Food, Delivered Fast</h1>
+        <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">Your favorite local restaurants and stores, delivered to your door in Clark Summit, PA</p>
+        
+        <!-- Search Bar -->
+        <div class="max-w-2xl mx-auto">
+            <form action="{{ url_for('index') }}" method="get" class="flex">
+                <input type="text" 
+                       name="q" 
+                       placeholder="Search for restaurants, cuisine, or dishes..." 
+                       class="flex-grow px-6 py-4 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800">
+                <button type="submit" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-4 rounded-r-lg transition duration-300">
+                    <i class="fas fa-search mr-2"></i> Search
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="py-12 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-8">What are you craving?</h2>
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button class="category-btn active px-6 py-2 rounded-full bg-indigo-600 text-white" data-category="all">
+                All
+            </button>
+            <button class="category-btn px-6 py-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100" data-category="restaurant">
+                <i class="fas fa-utensils mr-2"></i> Restaurants
+            </button>
+            <button class="category-btn px-6 py-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100" data-category="grocery">
+                <i class="fas fa-shopping-basket mr-2"></i> Grocery
+            </button>
+            <button class="category-btn px-6 py-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100" data-category="liquor">
+                <i class="fas fa-wine-bottle mr-2"></i> Liquor Stores
+            </button>
+            <button class="category-btn px-6 py-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100" data-category="convenience">
+                <i class="fas fa-store mr-2"></i> Convenience
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Merchants -->
+<section class="py-12">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold mb-8">Popular Restaurants</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for merchant in merchants %}
+            <div class="merchant-card bg-white rounded-xl overflow-hidden shadow-md" data-category="{{ merchant.type }}">
+                <div class="h-48 bg-gray-200 relative">
+                    {% if merchant.image %}
+                    <img src="{{ merchant.image }}" alt="{{ merchant.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="w-full h-full bg-gray-300 flex items-center justify-center">
+                        <i class="fas fa-store text-4xl text-gray-400"></i>
+                    </div>
+                    {% endif %}
+                    <div class="absolute top-2 right-2 bg-white rounded-full px-3 py-1 text-sm font-medium shadow">
+                        {{ merchant.delivery_time }} min
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-xl font-bold">{{ merchant.name }}</h3>
+                        <div class="flex items-center bg-green-100 text-green-800 text-xs px-2 py-1 rounded">
+                            <i class="fas fa-star text-yellow-500 mr-1"></i>
+                            <span>{{ merchant.rating }}</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">{{ merchant.cuisine }}</p>
+                    <div class="flex justify-between items-center text-sm text-gray-500 mb-4">
+                        <div>
+                            <i class="fas fa-truck mr-1"></i>
+                            ${{ "%.2f"|format(merchant.delivery_fee) }} delivery
+                        </div>
+                        <div>
+                            <i class="fas fa-clock mr-1"></i>
+                            {{ merchant.delivery_time }} min
+                        </div>
+                        <div>
+                            <i class="fas fa-shopping-bag mr-1"></i>
+                            ${{ merchant.min_order }} min
+                        </div>
+                    </div>
+                    <a href="#" 
+                       class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg transition duration-300">
+                        View Menu
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4 text-center">
+        <h2 class="text-3xl font-bold mb-12">How It Works</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="p-6">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-map-marker-alt text-indigo-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">1. Set Your Location</h3>
+                <p class="text-gray-600">Enter your Clark Summit address to see what's available for delivery.</p>
+            </div>
+            <div class="p-6">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-utensils text-indigo-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">2. Choose a Restaurant</h3>
+                <p class="text-gray-600">Browse hundreds of menus to find the food you like.</p>
+            </div>
+            <div class="p-6">
+                <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-truck text-indigo-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">3. Get It Delivered</h3>
+                <p class="text-gray-600">Food is prepared & delivered to your door.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Download App -->
+<section class="py-16 bg-indigo-600 text-white">
+    <div class="container mx-auto px-4 text-center">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4">Get the We Deliver Clark Summit App</h2>
+            <p class="text-xl mb-8">Download our app for faster ordering and personalized recommendations</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#" class="bg-black hover:bg-gray-900 text-white px-6 py-3 rounded-lg inline-flex items-center">
+                    <i class="fab fa-apple text-2xl mr-2"></i>
+                    <div class="text-left">
+                        <div class="text-xs">Download on the</div>
+                        <div class="font-semibold">App Store</div>
+                    </div>
+                </a>
+                <a href="#" class="bg-black hover:bg-gray-900 text-white px-6 py-3 rounded-lg inline-flex items-center">
+                    <i class="fab fa-google-play text-2xl mr-2"></i>
+                    <div class="text-left">
+                        <div class="text-xs">Get it on</div>
+                        <div class="font-semibold">Google Play</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Category filtering
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const merchantCards = document.querySelectorAll('.merchant-card');
+        
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Update active state
+                categoryBtns.forEach(b => b.classList.remove('active', 'bg-indigo-600', 'text-white'));
+                this.classList.add('active', 'bg-indigo-600', 'text-white');
+                
+                // Filter merchants
+                const category = this.dataset.category;
+                merchantCards.forEach(card => {
+                    if (category === 'all' || card.dataset.category === category) {
+                        card.style.display = 'block';
+                        // Trigger animation
+                        card.style.animation = 'fadeIn 0.5s ease-in-out';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Add animation to merchant cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        
+        merchantCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = `opacity 0.5s ease ${index * 0.1}s, transform 0.5s ease ${index * 0.1}s`;
+            observer.observe(card);
+        });
+    });
+</script>
+{% endblock %}

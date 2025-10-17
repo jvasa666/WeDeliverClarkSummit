@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% block title %}We Deliver Clark Summit - Home{% endblock %}
+{% block content %}
+<main class="main-content">
+    <div class="container">
+        <h1 class="page-title">Your Local Delivery Service</h1>
+        <p class="page-subtitle">Order from any restaurant, grocery store, or local business in Clark Summit. We'll pick it up and deliver it to your door.</p>
+
+        <div class="categories">
+            <div class="category-card" onclick="showStores('restaurants')">
+                <div class="category-icon">🍽️</div>
+                <h3 class="category-title">Restaurants</h3>
+                <p class="category-count">25+ local restaurants</p>
+                <p class="category-examples">Pizza, burgers, Chinese, Italian, Mexican, American cuisine</p>
+            </div>
+            <div class="category-card" onclick="showStores('grocery')">
+                <div class="category-icon">🛒</div>
+                <h3 class="category-title">Grocery Stores</h3>
+                <p class="category-count">8+ grocery locations</p>
+                <p class="category-examples">Fresh produce, pantry items, household essentials</p>
+            </div>
+            <div class="category-card" onclick="showStores('fastfood')">
+                <div class="category-icon">🍟</div>
+                <h3 class="category-title">Fast Food</h3>
+                <p class="category-count">15+ quick service</p>
+                <p class="category-examples">McDonald's, Subway, Taco Bell, KFC, local quick eats</p>
+            </div>
+            <div class="category-card" onclick="showStores('liquor')">
+                <div class="category-icon">🍷</div>
+                <h3 class="category-title">Liquor Stores</h3>
+                <p class="category-count">5+ wine & spirits</p>
+                <p class="category-examples">Beer, wine, spirits, mixers</p>
+            </div>
+            <div class="category-card" onclick="showStores('pharmacy')">
+                <div class="category-icon">💊</div>
+                <h3 class="category-title">Pharmacy</h3>
+                <p class="category-count">4+ pharmacies</p>
+                <p class="category-examples">Prescriptions, health products, personal care</p>
+            </div>
+            <div class="category-card" onclick="showStores('retail')">
+                <div class="category-icon">🛍️</div>
+                <h3 class="category-title">Local Retail</h3>
+                <p class="category-count">20+ local shops</p>
+                <p class="category-examples">Clothing, gifts, electronics, home goods</p>
+            </div>
+        </div>
+
+        <section class="stores-section">
+            <h2 class="section-title">Featured Local Businesses</h2>
+            <div class="stores-grid" id="storesGrid">
+                {% for merchant in merchants %}
+                <div class="store-card" data-category="{{ merchant.type | lower }}">
+                    <div class="store-image">{{ merchant.image }}</div>
+                    <div class="store-content">
+                        <h3 class="store-name">{{ merchant.name }}</h3>
+                        <p class="store-type">{{ merchant.type }}</p>
+                        <p class="store-address">1019 Northern Blvd, Clarks Summit</p>
+                        <div class="store-tags">
+                            <span class="tag delivery">Delivery</span>
+                            <span class="tag pickup">Pickup</span>
+                            <span class="tag">{{ merchant.type }}</span>
+                        </div>
+                        <div class="store-hours">
+                            <span class="status-open">Open</span> • Closes 10:00 PM
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="cta-section">
+            <div class="container">
+                <h2 class="cta-title">Ready to get started?</h2>
+                <p class="cta-subtitle">Browse local businesses and place your first order</p>
+                <button class="cta-button" onclick="alert('Coming soon! Call (570) 555-DELIVER to place orders.')">Start Shopping</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    function showStores(category) {
+        const allCards = document.querySelectorAll('.store-card');
+        allCards.forEach(card => {
+            if (category === 'all' || card.dataset.category === category) {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 100);
+            } else {
+                card.style.opacity = '0.3';
+                card.style.transform = 'translateY(10px)';
+            }
+        });
+        const titles = {
+            'restaurants': 'Restaurants in Clark Summit',
+            'grocery': 'Grocery Stores in Clark Summit',
+            'fastfood': 'Fast Food in Clark Summit',
+            'liquor': 'Liquor Stores in Clark Summit',
+            'pharmacy': 'Pharmacies in Clark Summit',
+            'retail': 'Local Retail in Clark Summit'
+        };
+        document.querySelector('.section-title').textContent = titles[category] || 'Featured Local Businesses';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.store-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const storeName = this.querySelector('.store-name').textContent;
+                alert(`Opening ${storeName}... (Feature coming soon! Call to place orders.)`);
+            });
+        });
+    });
+</script>
+
+<style>
+    .main-content {
+        padding: 32px 0;
+    }
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 8px;
+    }
+    .page-subtitle {
+        font-size: 18px;
+        color: var(--gray-600);
+        margin-bottom: 32px;
+    }
+    .categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 24px;
+        margin-bottom: 48px;
+    }
+    .category-card {
+        background: var(--gray-100);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .category-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-blue);
+    }
+    .category-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--gray-200);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 16px;
+    }
+    .category-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 8px;
+    }
+    .category-count {
+        font-size: 14px;
+        color: var(--gray-600);
+        margin-bottom: 12px;
+    }
+    .category-examples {
+        font-size: 12px;
+        color: var(--gray-500);
+        line-height: 1.4;
+    }
+    .stores-section {
+        margin-top: 48px;
+    }
+    .section-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 24px;
+    }
+    .stores-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    .store-card {
+        background: var(--gray-100);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .store-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    .store-image {
+        width: 100%;
+        height: 160px;
+        background: linear-gradient(135deg, var(--gray-200), var(--gray-300));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: var(--gray-500);
+    }
+    .store-content {
+        padding: 20px;
+    }
+    .store-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 4px;
+    }
+    .store-type {
+        font-size: 14px;
+        color: var(--gray-600);
+        margin-bottom: 8px;
+    }
+    .store-address {
+        font-size: 13px;
+        color: var(--gray-500);
+        margin-bottom: 12px;
+    }
+    .store-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    .tag {
+        background: var(--gray-200);
+        color: var(--gray-700);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    .tag.delivery {
+        background: var(--secondary-green);
+        color: white;
+    }
+    .tag.pickup {
+        background: var(--accent-orange);
+        color: white;
+    }
+    .store-hours {
+        font-size: 12px;
+        color: var(--gray-500);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .status-open {
+        color: var(--secondary-green);
+        font-weight: 500;
+    }
+    .cta-section {
+        background: var(--primary-blue);
+        color: white;
+        padding: 48px 0;
+        margin-top: 64px;
+        border-radius: 16px;
+        text-align: center;
+    }
+    .cta-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+    .cta-subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-bottom: 24px;
+    }
+    .cta-button {
+        background: white;
+        color: var(--primary-blue);
+        padding: 16px 32px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 24px;
+        }
+        .categories {
+            grid-template-columns: 1fr;
+        }
+        .stores-grid {
+            grid-template-columns: 1fr;
+        }
+    }

@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation - We Deliver Clark Summit{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-icon {
+        width: 80px;
+        height: 80px;
+        background-color: #f0fdf4;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        animation: scaleIn 0.5s ease-out;
+    }
+    
+    .confirmation-icon svg {
+        width: 40px;
+        height: 40px;
+        color: #10b981;
+    }
+    
+    .order-details {
+        background-color: #f9fafb;
+        border-radius: 12px;
+        padding: 24px;
+        margin: 24px 0;
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .tracking-steps {
+        position: relative;
+        margin: 32px 0;
+        padding: 0 20px;
+    }
+    
+    .tracking-steps::before {
+        content: '';
+        position: absolute;
+        top: 24px;
+        left: 20px;
+        right: 20px;
+        height: 2px;
+        background-color: #e5e7eb;
+        z-index: 1;
+    }
+    
+    .tracking-steps .step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        width: 25%;
+        float: left;
+    }
+    
+    .tracking-steps .step.active .step-icon {
+        background-color: #10b981;
+        color: white;
+        border-color: #10b981;
+    }
+    
+    .tracking-steps .step.completed .step-icon {
+        background-color: #10b981;
+        color: white;
+        border-color: #10b981;
+    }
+    
+    .tracking-steps .step-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: white;
+        border: 2px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 8px;
+        font-size: 18px;
+        color: #9ca3af;
+    }
+    
+    .tracking-steps .step-label {
+        font-size: 12px;
+        color: #6b7280;
+        font-weight: 500;
+    }
+    
+    .tracking-steps .step.active .step-label {
+        color: #111827;
+        font-weight: 600;
+    }
+    
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    .animate-delay-100 {
+        animation-delay: 0.1s;
+    }
+    
+    .animate-delay-200 {
+        animation-delay: 0.2s;
+    }
+    
+    .animate-delay-300 {
+        animation-delay: 0.3s;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12 max-w-4xl">
+    <!-- Confirmation Header -->
+    <div class="text-center mb-12">
+        <div class="confirmation-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Order Confirmed!</h1>
+        <p class="text-gray-600 text-lg">Thank you for your order, {{ name.split(' ')[0] }}!</p>
+        <p class="text-gray-600">Your order number is <span class="font-semibold">#{{ order_number }}</span></p>
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">Order Summary</h2>
+        </div>
+        
+        <div class="p-6">
+            <!-- Delivery Address -->
+            <div class="mb-8">
+                <h3 class="text-lg font-medium text-gray-900 mb-3">Delivery Address</h3>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p class="font-medium">{{ name }}</p>
+                    <p class="text-gray-700">{{ address }}</p>
+                    <p class="text-gray-700">Clark Summit, PA {{ zipcode }}</p>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="mb-8">
+                <h3 class="text-lg font-medium text-gray-900 mb-3">Your Order</h3>
+                <div class="space-y-4">
+                    {% set ns = namespace(current_merchant=none) %}
+                    {% for item in cart %}
+                        {% if item.merchant_id != ns.current_merchant %}
+                            {% if not loop.first %}
+                                </div> <!-- Close previous merchant's items -->
+                            {% endif %}
+                            {% set ns.current_merchant = item.merchant_id %}
+                            <div class="mb-6">
+                                <div class="flex items-center mb-3">
+                                    {% if item.merchant_image %}
+                                    <img src="{{ item.merchant_image }}" alt="{{ item.merchant_name }}" class="w-10 h-10 rounded-full object-cover mr-3">
+                                    {% else %}
+                                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3">
+                                        <i class="fas fa-store text-gray-400"></i>
+                                    </div>
+                                    {% endif %}
+                                    <h4 class="font-medium">{{ item.merchant_name }}</h4>
+                                </div>
+                                <div class="ml-13">
+                        {% endif %}
+                        
+                        <div class="flex justify-between items-center py-2">
+                            <div>
+                                <p class="text-gray-900">{{ item.quantity }} × {{ item.name }}</p>
+                                {% if item.description %}
+                                <p class="text-sm text-gray-500">{{ item.description }}</p>
+                                {% endif %}
+                            </div>
+                            <p class="font-medium">${{ "%.2f"|format(item.price * item.quantity) }}</p>
+                        </div>
+                        
+                        {% if loop.last %}
+                                </div> <!-- Close items -->
+                            </div> <!-- Close merchant group -->
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Order Total -->
+            <div class="border-t border-gray-200 pt-6">
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span class="font-medium">${{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Delivery Fee</span>
+                        <span class="font-medium">${{ "%.2f"|format(delivery_fees) }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Tax</span>
+                        <span class="font-medium">${{ "%.2f"|format(subtotal * 0.06) }}</span>
+                    </div>
+                    <div class="flex justify-between pt-3 border-t border-gray-200 mt-4">
+                        <span class="text-lg font-semibold">Total</span>
+                        <span class="text-lg font-bold">${{ "%.2f"|format(total + (subtotal * 0.06)) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Tracking -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">Order Status</h2>
+        </div>
+        
+        <div class="p-6">
+            <div class="tracking-steps">
+                <div class="step active">
+                    <div class="step-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="step-label">Order Placed</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div class="step-label">Preparing</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-motorcycle"></i>
+                    </div>
+                    <div class="step-label">On the Way</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="step-label">Delivered</div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                <p class="text-gray-600 mb-4">Your order is being prepared and will be delivered soon.</p>
+                <p class="text-sm text-gray-500">Estimated delivery: <span class="font-medium">{{ (now + timedelta(minutes=45)).strftime('%-I:%M %p') }} - {{ (now + timedelta(minutes=75)).strftime('%-I:%M %p') }}</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Next Steps -->
+    <div class="text-center">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">What's Next?</h2>
+        <p class="text-gray-600 mb-8">We'll send you email and SMS updates about your order status.</p>
+        
+        <div class="flex flex-col sm:flex-row justify-center gap-4
+                    animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+            <a href="{{ url_for('index') }}" 
+               class="inline-flex items-center justify-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition duration-300">
+                <i class="fas fa-home mr-2"></i> Back to Home
+            </a>
+            <a href="#" 
+               class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition duration-300">
+                <i class="fas fa-headset mr-2"></i> Contact Support
+            </a>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900 mb-3">Download Our App</h3>
+            <p class="text-gray-600 mb-4">Track your order in real-time with our mobile app.</p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <a href="#" class="inline-flex items-center px-4 py-2 bg-black text-white rounded-lg">
+                    <i class="fab fa-apple text-2xl mr-2"></i>
+                    <div class="text-left">
+                        <div class="text-xs">Download on the</div>
+                        <div class="font-medium">App Store</div>
+                    </div>
+                </a>
+                <a href="#" class="inline-flex items-center px-4 py-2 bg-black text-white rounded-lg">
+                    <i class="fab fa-google-play text-2xl mr-2"></i>
+                    <div class="text-left">
+                        <div class="text-xs">Get it on</div>
+                        <div class="font-medium">Google Play</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate the progress bar (example: updates every 30 seconds)
+        function updateProgress() {
+            const steps = document.querySelectorAll('.tracking-steps .step');
+            let currentStep = 0;
+            
+            // Simulate order progress
+            const progressInterval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    steps[currentStep].classList.add('completed');
+                    if (currentStep > 0) {
+                        steps[currentStep-1].classList.remove('active');
+                    }
+                    steps[currentStep].classList.add('active');
+                    currentStep++;
+                } else {
+                    clearInterval(progressInterval);
+                }
+            }, 30000); // Update every 30 seconds for demo
+            
+            // In a real app, you would use WebSockets or polling to get real updates
+        }
+        
+        // Start progress after a short delay
+        setTimeout(updateProgress, 2000);
+        
+        // Add animation classes to elements
+        const animateElements = document.querySelectorAll('.animate__animated');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+        
+        animateElements.forEach(el => {
+            el.style.opacity = 0;
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    });
+</script>
+{% endblock %}

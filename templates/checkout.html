@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - We Deliver Clark Summit{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+        
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+            <!-- Order Summary -->
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Order Summary</h2>
+                
+                {% for merchant_id, data in merchants_in_cart.items() %}
+                <div class="mt-6">
+                    <h3 class="text-md font-medium text-gray-900">{{ data.info.name }}</h3>
+                    <div class="mt-2 space-y-4">
+                        {% for item in data.items %}
+                        <div class="flex justify-between items-center py-2">
+                            <div class="flex items-center">
+                                <span class="text-gray-500 mr-2">{{ item.qty }}x</span>
+                                <span class="text-gray-900">{{ item.name }}</span>
+                            </div>
+                            <span class="text-gray-900">${{ "%.2f"|format(item.price * item.qty) }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <div class="flex justify-between py-2">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span class="text-gray-900">${{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="flex justify-between py-2">
+                        <span class="text-gray-600">Delivery Fee</span>
+                        <span class="text-gray-900">${{ "%.2f"|format(delivery_fees) }}</span>
+                    </div>
+                    <div class="flex justify-between py-2 text-lg font-medium text-gray-900 border-t border-gray-200 mt-4 pt-4">
+                        <span>Total</span>
+                        <span>${{ "%.2f"|format(total) }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Checkout Form -->
+            <div class="p-6">
+                <h2 class="text-lg font-medium text-gray-900 mb-6">Delivery Information</h2>
+                
+                <form action="{{ url_for('checkout') }}" method="POST" class="space-y-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" name="name" id="name" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    
+                    <div>
+                        <label for="address" class="block text-sm font-medium text-gray-700">Delivery Address</label>
+                        <input type="text" name="address" id="address" required
+                               class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                               placeholder="123 Main St, Clark Summit, PA">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="zipcode" class="block text-sm font-medium text-gray-700">ZIP Code</label>
+                            <input type="text" name="zipcode" id="zipcode" required value="18411"
+                                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                   pattern="18411(-\d{4})?" title="We currently only deliver to Clark Summit, PA (18411)">
+                            <p class="mt-1 text-sm text-gray-500">We currently only deliver to Clark Summit, PA (18411)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-gray-200">
+                        <h3 class="text-md font-medium text-gray-900 mb-4">Payment</h3>
+                        <p class="text-sm text-gray-500 mb-4">For demonstration purposes, no payment is required. In a production environment, this would integrate with a payment processor like Stripe.</p>
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-yellow-700">
+                                        This is a demo. No actual payment will be processed.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-end">
+                        <a href="{{ url_for('cart') }}" class="mr-4 text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                            Back to Cart
+                        </a>
+                        <button type="submit" class="bg-indigo-600 border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
